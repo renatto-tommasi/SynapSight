@@ -174,3 +174,4 @@ C:\Users\renat\Desktop\SynapSight\backend\SynapSight.API\bin\Debug\net9.0\Micros
 C:\Users\renat\Desktop\SynapSight\backend\SynapSight.API\bin\Debug\net9.0\Newtonsoft.Json.dll
 C:\Users\renat\Desktop\SynapSight\backend\SynapSight.API\bin\Debug\net9.0\System.Management.dll
 C:\Users\renat\Desktop\SynapSight\backend\SynapSight.API\bin\Debug\net9.0\runtimes\win\lib\net7.0\System.Management.dll
+C:\Users\renat\Desktop\SynapSight\backend\SynapSight.API\obj\Debug\net9.0\SynapSight.API.sourcelink.json

@@ -16,6 +16,7 @@ namespace SynapSight.API.Data
         public DbSet<Prescription> Prescriptions { get; set; }
         public DbSet<PatientKey> PatientKeys { get; set; }
         public DbSet<MedicationLog> MedicationLogs { get; set; }
+        public DbSet<CognitiveTest> CognitiveTests { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -44,6 +45,13 @@ namespace SynapSight.API.Data
                 .WithMany(c => c.IssuedPrescriptions)
                 .HasForeignKey(p => p.ClinicianId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // 1:N relationship CognitiveTest -> Patient
+            modelBuilder.Entity<CognitiveTest>()
+                .HasOne(t => t.Patient)
+                .WithMany(p => p.CognitiveTests)
+                .HasForeignKey(t => t.PatientId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

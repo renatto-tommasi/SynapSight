@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:camera/camera.dart';
 import '../config/api_config.dart';
 import '../services/auth_service.dart';
+import 'cognitive_test_screen.dart';
 
 class PatientDetailScreen extends StatefulWidget {
   final int patientId;
@@ -160,10 +162,29 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       );
     }
 
-    final prescriptions = patientDetails!['prescriptions'] as List<dynamic>;
+    final prescriptions = (patientDetails!['prescriptions'] as List<dynamic>?) ?? [];
+    final cognitiveTests = (patientDetails!['cognitiveTests'] as List<dynamic>?) ?? [];
 
     return Scaffold(
-      appBar: AppBar(title: Text(patientDetails!['fullName'] ?? 'Patient Details')),
+      appBar: AppBar(
+        title: Text(patientDetails!['fullName'] ?? 'Patient Details'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.psychology),
+            tooltip: 'Cognitive Test',
+            onPressed: () async {
+              final cameras = await availableCameras();
+              if (mounted) {
+                final result = await Navigator.push(context, MaterialPageRoute(builder: (_) => CognitiveTestScreen(patientId: widget.patientId, cameras: cameras)));
+                if (result == true && mounted) {
+                  setState(() => isLoading = true);
+                  fetchDetails();
+                }
+              }
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -221,6 +242,37 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                         );
                       }),
                   ],
+                ),
+              );
+            }),
+            
+          const SizedBox(height: 24),
+          const Text('Cognitive Tests (SDST)', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          if (cognitiveTests.isEmpty)
+            const Text('No cognitive tests recorded.', style: TextStyle(fontStyle: FontStyle.italic))
+          else
+            ...cognitiveTests.map((test) {
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                elevation: 2,
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Test on ${_formatTime(test['timestamp'] ?? test['createdAt'] ?? '')}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      const SizedBox(height: 8),
+                      Text('Score: ${test['correctCount']} / ${test['totalAttempted']} (${test['accuracy']}%)'),
+                      Text('Avg Response: ${test['avgResponseMs']}ms'),
+                      const Divider(),
+                      const Text('Clinical Biomarkers:', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text('Blink Rate (EAR): ${(test['avgEar'] as num?)?.toStringAsFixed(3) ?? 'N/A'}'),
+                      Text('Head Tremor (Composite): ${(test['compositeTremor'] as num?)?.toStringAsFixed(3) ?? 'N/A'}'),
+                      Text('Pitch Jitter: ${(test['pitchTremor'] as num?)?.toStringAsFixed(3) ?? 'N/A'} | Yaw Jitter: ${(test['yawTremor'] as num?)?.toStringAsFixed(3) ?? 'N/A'}'),
+                    ],
+                  ),
                 ),
               );
             }),

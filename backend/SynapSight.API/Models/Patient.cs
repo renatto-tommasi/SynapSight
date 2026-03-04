@@ -19,5 +19,7 @@ namespace SynapSight.API.Models
         public List<Clinician> AttendingClinicians { get; set; } = new();
 
         public List<Prescription> Prescriptions { get; set; } = new();
+        
+        public List<CognitiveTest> CognitiveTests { get; set; } = new();
     }
 }

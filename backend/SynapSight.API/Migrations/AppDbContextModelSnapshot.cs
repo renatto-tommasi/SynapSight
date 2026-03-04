@@ -71,6 +71,51 @@ namespace SynapSight.API.Migrations
                     b.ToTable("Clinicians");
                 });
 
+            modelBuilder.Entity("SynapSight.API.Models.CognitiveTest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Accuracy")
+                        .HasColumnType("int");
+
+                    b.Property<double>("AvgEar")
+                        .HasColumnType("float");
+
+                    b.Property<int>("AvgResponseMs")
+                        .HasColumnType("int");
+
+                    b.Property<double>("CompositeTremor")
+                        .HasColumnType("float");
+
+                    b.Property<int>("CorrectCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("PitchTremor")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TotalAttempted")
+                        .HasColumnType("int");
+
+                    b.Property<double>("YawTremor")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("CognitiveTests");
+                });
+
             modelBuilder.Entity("SynapSight.API.Models.MedicationLog", b =>
                 {
                     b.Property<int>("Id")
@@ -262,10 +307,21 @@ namespace SynapSight.API.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("SynapSight.API.Models.CognitiveTest", b =>
+                {
+                    b.HasOne("SynapSight.API.Models.Patient", "Patient")
+                        .WithMany("CognitiveTests")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("SynapSight.API.Models.MedicationLog", b =>
                 {
                     b.HasOne("SynapSight.API.Models.Prescription", "Prescription")
-                        .WithMany()
+                        .WithMany("Logs")
                         .HasForeignKey("PrescriptionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -332,7 +388,14 @@ namespace SynapSight.API.Migrations
 
             modelBuilder.Entity("SynapSight.API.Models.Patient", b =>
                 {
+                    b.Navigation("CognitiveTests");
+
                     b.Navigation("Prescriptions");
+                });
+
+            modelBuilder.Entity("SynapSight.API.Models.Prescription", b =>
+                {
+                    b.Navigation("Logs");
                 });
 
             modelBuilder.Entity("SynapSight.API.Models.User", b =>

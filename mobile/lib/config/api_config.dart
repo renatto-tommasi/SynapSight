@@ -7,12 +7,12 @@ class ApiConfig {
     try {
       if (Platform.isAndroid) {
         // Physical device requires the laptop's actual Wi-Fi IP instead of 10.0.2.2 (which only works for emulators)
-        return 'http://10.185.130.145:5027/api'; 
+        return 'http://10.185.130.24:5027/api'; 
       } else {
-        return 'http://10.185.130.145:5027/api';
+        return 'http://10.185.130.24:5027/api';
       }
     } catch (e) {
-      return 'http://10.185.130.145:5027/api';
+      return 'http://10.185.130.24:5027/api';
     }
   }
 }

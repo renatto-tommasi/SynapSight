@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:camera/camera.dart';
 import '../config/api_config.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
+import 'cognitive_test_screen.dart';
 
 class PatientScreen extends StatefulWidget {
   const PatientScreen({super.key});
@@ -54,6 +56,20 @@ class _PatientScreenState extends State<PatientScreen> {
       appBar: AppBar(
         title: const Text('Patient Portal - My Meds'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.psychology),
+            tooltip: 'Cognitive Test',
+            onPressed: () async {
+              final cameras = await availableCameras();
+              if (mounted) {
+                // Determine patient ID from Auth (we will fetch from token/state later, or use user endpoint, for now assuming 0 since this isn't implemented)
+                // In reality we should fetch the patient ID of the currently logged in user to pass to CognitiveTestScreen
+                // As a fallback for demo, we can just use 0 or fetch the ID from meds
+                int currentPatientId = meds.isNotEmpty ? meds.first['patientId'] ?? 0 : 0;
+                Navigator.push(context, MaterialPageRoute(builder: (_) => CognitiveTestScreen(patientId: currentPatientId, cameras: cameras)));
+              }
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: _logout,

@@ -437,6 +437,7 @@ app.MapGet("/api/clinician/patient/{patientId}", async (int patientId, ClaimsPri
         .Include(p => p.User)
         .Include(p => p.Prescriptions)
             .ThenInclude(pr => pr.Logs)
+        .Include(p => p.CognitiveTests)
         .FirstOrDefaultAsync(p => p.Id == patientId && p.AttendingClinicians.Any(c => c.Id == clinician.Id));
 
     if (patient == null) return Results.NotFound("Patient not found or not assigned to you.");
@@ -459,7 +460,8 @@ app.MapGet("/api/clinician/patient/{patientId}", async (int patientId, ClaimsPri
             pr.DatePrescribed,
             pr.IsActive,
             Logs = pr.Logs.Select(l => new { l.TimeTaken, l.IsLate }).OrderByDescending(l => l.TimeTaken).ToList()
-        }).ToList()
+        }).ToList(),
+        CognitiveTests = patient.CognitiveTests.OrderByDescending(t => t.Timestamp).ToList()
     };
 
     return Results.Ok(details);
@@ -596,6 +598,33 @@ app.MapPost("/api/clinician/patient/{patientId}/prescription", async (int patien
     await db.SaveChangesAsync();
 
     return Results.Ok(new { Message = "Prescription added successfully." });
+}).RequireAuthorization(policy => policy.RequireRole("Clinician"));
+
+// Clinician Endpoint: Submit Cognitive Test Results
+app.MapPost("/api/clinician/patient/{patientId}/cognitive-test", async (int patientId, HttpContext ctx, ClaimsPrincipal user, AppDbContext db) =>
+{
+    var userIdStr = user.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (!int.TryParse(userIdStr, out int userId)) return Results.Unauthorized();
+
+    // Verify clinician
+    var clinician = await db.Clinicians.FirstOrDefaultAsync(c => c.UserId == userId);
+    if (clinician == null || !clinician.IsApprovedByAdmin) return Results.Unauthorized();
+
+    // Verify patient belongs to clinician
+    var patient = await db.Patients.FirstOrDefaultAsync(p => p.Id == patientId && p.AttendingClinicians.Any(c => c.Id == clinician.Id));
+    if (patient == null) return Results.NotFound("Patient not found or not assigned to you.");
+
+    // Read the body
+    var testResult = await ctx.Request.ReadFromJsonAsync<CognitiveTest>();
+    if (testResult == null) return Results.BadRequest("Invalid payload.");
+
+    testResult.PatientId = patient.Id;
+    testResult.Timestamp = DateTime.UtcNow;
+
+    db.CognitiveTests.Add(testResult);
+    await db.SaveChangesAsync();
+
+    return Results.Ok(new { Message = "Cognitive test results saved successfully." });
 }).RequireAuthorization(policy => policy.RequireRole("Clinician"));
 
 app.Run();

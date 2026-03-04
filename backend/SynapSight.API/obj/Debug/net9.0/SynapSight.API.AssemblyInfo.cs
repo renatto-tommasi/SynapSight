@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SynapSight.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+93f93809ec2099a6117eb5f73d8722537266900b")]
 [assembly: System.Reflection.AssemblyProductAttribute("SynapSight.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SynapSight.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
